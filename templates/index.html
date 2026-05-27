@@ -3,356 +3,1298 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>PneumoScan AI</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+<title>PneumoScan AI — Chest Radiograph Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+:root {
+  --bg: #07090f;
+  --bg2: #0c0f1a;
+  --bg3: #111624;
+  --bg4: #161c2e;
+  --line: rgba(255,255,255,0.06);
+  --line2: rgba(255,255,255,0.12);
+  --line3: rgba(255,255,255,0.22);
+  --text: #e8ecf4;
+  --text2: #8a93aa;
+  --text3: #4e5668;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --accent-dim: rgba(0,212,255,0.08);
+  --accent-glow: rgba(0,212,255,0.15);
+  --positive: #00e5b3;
+  --positive-dim: rgba(0,229,179,0.08);
+  --critical: #ff4d6a;
+  --critical-dim: rgba(255,77,106,0.08);
+  --warn: #ffb547;
+  --warn-dim: rgba(255,181,71,0.08);
+  --grid: 1fr 1fr;
+  --radius: 4px;
+  --radius-lg: 8px;
 }
 
-body{
-    font-family:'Inter',sans-serif;
-    background:
-        radial-gradient(circle at top left,#112240 0%,transparent 30%),
-        radial-gradient(circle at bottom right,#0ea5e9 0%,transparent 20%),
-        #020617;
-    min-height:100vh;
-    color:white;
-    overflow-x:hidden;
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { font-size: 14px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
-.container{
-    width:100%;
-    max-width:1200px;
-    margin:auto;
-    padding:40px 20px;
+/* ── SCANLINE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 1000;
 }
 
-.header{
-    text-align:center;
-    margin-bottom:50px;
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(7,9,15,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+  padding: 0 32px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.header h1{
-    font-size:4rem;
-    font-weight:700;
-    letter-spacing:-2px;
-    margin-bottom:10px;
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
-.header p{
-    color:#94a3b8;
-    font-size:1.1rem;
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.main-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:30px;
+.logo-mark svg { width: 28px; height: 28px; }
+
+.brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
 }
 
-.card{
-    background:rgba(15,23,42,0.7);
-    border:1px solid rgba(255,255,255,0.08);
-    border-radius:28px;
-    padding:30px;
-    backdrop-filter:blur(20px);
-    box-shadow:
-        0 0 40px rgba(14,165,233,0.08),
-        inset 0 0 20px rgba(255,255,255,0.03);
+.brand span {
+  color: var(--accent);
 }
 
-.upload-zone{
-    border:2px dashed rgba(255,255,255,0.15);
-    border-radius:24px;
-    min-height:380px;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-    cursor:pointer;
-    transition:0.3s;
-    position:relative;
-    overflow:hidden;
+.topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--line2);
 }
 
-.upload-zone:hover{
-    border-color:#38bdf8;
-    background:rgba(56,189,248,0.05);
+.system-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
 }
 
-.upload-zone img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    position:absolute;
-    inset:0;
-    display:none;
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.upload-icon{
-    font-size:4rem;
-    margin-bottom:15px;
+.status-dot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.05em;
 }
 
-.upload-zone h2{
-    font-size:1.5rem;
-    margin-bottom:10px;
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--positive);
+  animation: pulse-dot 2.5s ease-in-out infinite;
 }
 
-.upload-zone p{
-    color:#94a3b8;
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
-#file-input{
-    display:none;
+.model-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(0,212,255,0.2);
+  padding: 3px 9px;
+  border-radius: 2px;
 }
 
-.analyze-btn{
-    width:100%;
-    margin-top:25px;
-    padding:18px;
-    border:none;
-    border-radius:18px;
-    background:linear-gradient(135deg,#06b6d4,#3b82f6);
-    color:white;
-    font-size:1rem;
-    font-weight:600;
-    cursor:pointer;
-    transition:0.3s;
+/* ── LAYOUT ── */
+.workspace {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  grid-template-rows: 1fr;
+  height: calc(100vh - 52px);
 }
 
-.analyze-btn:hover{
-    transform:translateY(-2px);
-    box-shadow:0 10px 30px rgba(14,165,233,0.3);
+/* ── LEFT PANEL ── */
+.panel-left {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.analyze-btn:disabled{
-    opacity:0.4;
-    cursor:not-allowed;
+.panel-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.result-top{
-    text-align:center;
-    margin-bottom:30px;
+.panel-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
 }
 
-.result-label{
-    font-size:3rem;
-    font-weight:700;
-    margin-bottom:10px;
+.panel-index {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
 }
 
-.result-confidence{
-    color:#38bdf8;
-    font-size:1.3rem;
+/* ── UPLOAD ZONE ── */
+.upload-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 16px;
+  overflow-y: auto;
 }
 
-.gradcam-box{
-    margin-top:30px;
+.viewer-frame {
+  flex: 1;
+  min-height: 280px;
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s;
 }
 
-.gradcam-box img{
-    width:100%;
-    border-radius:20px;
-    border:1px solid rgba(255,255,255,0.08);
+.viewer-frame:hover { border-color: var(--line3); }
+.viewer-frame.drag-over { border-color: var(--accent); }
+.viewer-frame.has-image { cursor: default; }
+
+/* Corner brackets */
+.bracket {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  z-index: 2;
+}
+.bracket-tl { top: 10px; left: 10px; border-top: 1.5px solid var(--accent2); border-left: 1.5px solid var(--accent2); }
+.bracket-tr { top: 10px; right: 10px; border-top: 1.5px solid var(--accent2); border-right: 1.5px solid var(--accent2); }
+.bracket-bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid var(--accent2); border-left: 1.5px solid var(--accent2); }
+.bracket-br { bottom: 10px; right: 10px; border-bottom: 1.5px solid var(--accent2); border-right: 1.5px solid var(--accent2); }
+
+.viewer-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: opacity 0.2s;
 }
 
-.badge{
-    display:inline-block;
-    padding:8px 14px;
-    border-radius:999px;
-    background:rgba(56,189,248,0.1);
-    color:#38bdf8;
-    font-size:0.9rem;
-    margin-bottom:20px;
+.viewer-empty-icon {
+  opacity: 0.15;
 }
 
-.loading{
-    display:none;
-    margin-top:20px;
-    text-align:center;
+.viewer-empty-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
 }
 
-.spinner{
-    width:50px;
-    height:50px;
-    border:4px solid rgba(255,255,255,0.1);
-    border-top:4px solid #38bdf8;
-    border-radius:50%;
-    animation:spin 1s linear infinite;
-    margin:auto;
+.viewer-empty-sub {
+  font-size: 11px;
+  color: var(--text3);
 }
 
-@keyframes spin{
-    100%{
-        transform:rotate(360deg);
-    }
+#preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+  padding: 20px;
 }
 
-.disclaimer{
-    margin-top:25px;
-    color:#64748b;
-    font-size:0.9rem;
-    line-height:1.6;
+/* ── SCAN METADATA ── */
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
-@media(max-width:900px){
-
-    .main-grid{
-        grid-template-columns:1fr;
-    }
-
-    .header h1{
-        font-size:2.5rem;
-    }
-
+.meta-field {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
 }
 
+.meta-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 4px;
+}
+
+.meta-value {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+.meta-value.live {
+  color: var(--text);
+}
+
+/* ── ANALYZE BUTTON ── */
+.analyze-btn {
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: not-allowed;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.analyze-btn.ready {
+  border-color: var(--accent2);
+  color: var(--accent);
+  cursor: pointer;
+  background: var(--accent-dim);
+}
+
+.analyze-btn.ready:hover {
+  background: rgba(0,212,255,0.12);
+  border-color: var(--accent);
+}
+
+.analyze-btn.running {
+  border-color: var(--accent2);
+  cursor: not-allowed;
+}
+
+.analyze-btn.ready::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,212,255,0.06), transparent);
+  animation: shimmer 2.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+.btn-icon { font-size: 14px; }
+
+/* ── DISCLAIMER ── */
+.disclaimer {
+  padding: 10px 12px;
+  background: rgba(255,181,71,0.04);
+  border: 1px solid rgba(255,181,71,0.12);
+  border-radius: var(--radius);
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.6;
+  display: flex;
+  gap: 8px;
+}
+
+.disclaimer-icon {
+  color: var(--warn);
+  opacity: 0.6;
+  flex-shrink: 0;
+  font-size: 12px;
+  margin-top: 1px;
+}
+
+/* ── PROGRESS SCANNER ── */
+.progress-scanner {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-scanner.active { display: flex; }
+
+.scan-bar-wrap {
+  height: 2px;
+  background: var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.scan-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.scan-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scan-stage {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.3s;
+}
+
+.scan-stage.active { color: var(--accent); }
+.scan-stage.done { color: var(--positive); }
+
+.stage-indicator {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+
+.scan-stage.active .stage-indicator {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  animation: blink 0.8s ease infinite alternate;
+}
+
+.scan-stage.done .stage-indicator {
+  background: var(--positive-dim);
+  border: 1px solid var(--positive);
+  color: var(--positive);
+}
+
+@keyframes blink { from { opacity: 0.5; } to { opacity: 1; } }
+
+/* ── RIGHT PANEL ── */
+.panel-right {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.results-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── MAIN RESULT AREA ── */
+.results-area {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── GRADCAM VIEWER ── */
+.gradcam-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 12px;
+}
+
+.gradcam-frame {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gradcam-frame-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  background: rgba(12,15,26,0.8);
+  padding: 3px 8px;
+  border-radius: 2px;
+  z-index: 2;
+}
+
+.gradcam-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.3;
+}
+
+.gradcam-placeholder-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#gradcam-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+  padding: 12px;
+}
+
+/* ── HEATMAP LEGEND ── */
+.heatmap-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legend-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+
+.legend-bar {
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0a1628, #0a2a3d, #0d4f3c, #2d7a1f, #8a8a00, #cc5500, #ff2222);
+}
+
+/* ── RIGHT SIDEBAR ── */
+.result-sidebar {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 20px 16px;
+  gap: 16px;
+}
+
+/* ── VERDICT CARD ── */
+.verdict-card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.verdict-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+.verdict-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.verdict-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  transition: color 0.4s;
+}
+
+.verdict-text.normal { color: var(--positive); }
+.verdict-text.pneumonia { color: var(--critical); }
+
+.verdict-sub {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* ── CONFIDENCE ── */
+.confidence-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.conf-value {
+  font-size: 18px;
+  font-weight: 500;
+  font-family: 'Syne', sans-serif;
+  color: var(--text);
+}
+
+.conf-bar-bg {
+  height: 3px;
+  background: var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.conf-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+  width: 0%;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--accent);
+}
+
+/* ── METRIC ROWS ── */
+.metric-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.metric-row {
+  background: var(--bg2);
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metric-row-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+.metric-row-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.metric-row-value.pending {
+  color: var(--text3);
+}
+
+/* ── CLASS PROBABILITIES ── */
+.prob-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prob-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.prob-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prob-item-label {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.prob-item-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.prob-bar-bg {
+  height: 2px;
+  background: var(--line);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.prob-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+  width: 0%;
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.prob-bar-fill.normal { background: var(--positive); }
+.prob-bar-fill.pneumonia { background: var(--critical); }
+
+/* ── SECTION HEADING ── */
+.sidebar-section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ── INPUT ── */
+#file-input { display: none; }
+
+/* ── FOOTER STRIP ── */
+.footer-strip {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 24px;
+  z-index: 50;
+}
+
+.footer-item {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+}
+
+/* ── STATE: EMPTY ── */
+.state-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.empty-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.02em;
+}
+
+.empty-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  opacity: 0.5;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+  .panel-left { min-height: 60vh; }
+  .results-area { grid-template-columns: 1fr; }
+  .result-sidebar { border-left: none; border-top: 1px solid var(--line); }
+}
 </style>
 </head>
-
 <body>
 
-<div class="container">
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">
+      <svg viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="4" fill="rgba(0,212,255,0.08)"/>
+        <path d="M14 5C14 5 8 9 8 16C8 20 10.5 23 14 23C17.5 23 20 20 20 16C20 9 14 5 14 5Z" stroke="#00d4ff" stroke-width="1.2" fill="none"/>
+        <path d="M10 15.5C10 15.5 11.5 13 14 13C16.5 13 18 15.5 18 15.5" stroke="#00d4ff" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+        <circle cx="14" cy="16" r="1.5" fill="#00d4ff" opacity="0.8"/>
+      </svg>
+    </div>
+    <span class="brand">Pneumo<span>Scan</span></span>
+    <div class="topbar-divider"></div>
+    <span class="system-tag">Chest Radiograph Analysis System</span>
+  </div>
+  <div class="topbar-right">
+    <span class="status-dot"><span class="dot"></span>System Online</span>
+    <div class="topbar-divider"></div>
+    <span class="model-badge">CNN v2.1 · GradCAM</span>
+  </div>
+</header>
 
-    <div class="header">
-        <h1>🫁 PneumoScan AI</h1>
-        <p>Deep Learning Pneumonia Detection with GradCAM Visualization</p>
+<!-- MAIN WORKSPACE -->
+<main class="workspace">
+
+  <!-- ──────────── LEFT PANEL ──────────── -->
+  <div class="panel-left">
+    <div class="panel-header">
+      <span class="panel-title">Input — Radiograph</span>
+      <span class="panel-index">CH-001</span>
     </div>
 
-    <div class="main-grid">
+    <div class="upload-section">
 
-        <!-- LEFT -->
-        <div class="card">
+      <!-- VIEWER -->
+      <div class="viewer-frame" id="viewer-frame"
+           onclick="triggerUpload()"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)">
 
-            <div class="badge">
-                AI X-RAY ANALYZER
-            </div>
+        <div class="bracket bracket-tl"></div>
+        <div class="bracket bracket-tr"></div>
+        <div class="bracket bracket-bl"></div>
+        <div class="bracket bracket-br"></div>
 
-            <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div class="viewer-empty" id="viewer-empty">
+          <div class="viewer-empty-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="6" width="32" height="36" rx="2" stroke="currentColor" stroke-width="1.5" fill="none" color="#8a93aa"/>
+              <path d="M16 20 Q24 14 32 20 Q24 26 16 20Z" stroke="#8a93aa" stroke-width="1" fill="none"/>
+              <path d="M14 26 Q24 20 34 26" stroke="#8a93aa" stroke-width="1" stroke-linecap="round" fill="none"/>
+              <path d="M16 32 Q24 28 32 32" stroke="#8a93aa" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.5"/>
+              <circle cx="24" cy="20" r="3" fill="#8a93aa" opacity="0.3"/>
+              <path d="M24 34 L24 38 M20 36 L28 36" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+            </svg>
+          </div>
+          <span class="viewer-empty-label">Drop radiograph here</span>
+          <span class="viewer-empty-sub">or click to select file</span>
+        </div>
 
-                <div id="upload-content">
-                    <div class="upload-icon">🩻</div>
-                    <h2>Upload Chest X-Ray</h2>
-                    <p>PNG, JPG or JPEG</p>
-                </div>
+        <img id="preview-img" alt="Chest X-ray preview">
 
-                <img id="preview-img">
+      </div>
 
-            </div>
+      <!-- META -->
+      <div class="meta-grid">
+        <div class="meta-field">
+          <div class="meta-label">File Name</div>
+          <div class="meta-value live" id="meta-filename">—</div>
+        </div>
+        <div class="meta-field">
+          <div class="meta-label">Format</div>
+          <div class="meta-value live" id="meta-format">—</div>
+        </div>
+        <div class="meta-field">
+          <div class="meta-label">File Size</div>
+          <div class="meta-value live" id="meta-size">—</div>
+        </div>
+        <div class="meta-field">
+          <div class="meta-label">Dimensions</div>
+          <div class="meta-value live" id="meta-dims">—</div>
+        </div>
+      </div>
 
-            <input type="file" id="file-input" accept="image/*">
+      <!-- ANALYZE BUTTON -->
+      <button class="analyze-btn" id="analyze-btn" onclick="predict()" disabled>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M5 7L6.5 8.5L9 5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Run Analysis
+      </button>
 
-            <button class="analyze-btn" id="analyze-btn" onclick="predict()" disabled>
-                Analyze X-Ray
-            </button>
+      <!-- PROGRESS -->
+      <div class="progress-scanner" id="progress-scanner">
+        <div class="scan-bar-wrap">
+          <div class="scan-bar-fill" id="scan-bar-fill"></div>
+        </div>
+        <div class="scan-stages" id="scan-stages">
+          <div class="scan-stage" id="stage-0"><div class="stage-indicator">01</div>Preprocessing input tensor</div>
+          <div class="scan-stage" id="stage-1"><div class="stage-indicator">02</div>Forward pass — convolutional layers</div>
+          <div class="scan-stage" id="stage-2"><div class="stage-indicator">03</div>Computing classification scores</div>
+          <div class="scan-stage" id="stage-3"><div class="stage-indicator">04</div>Generating GradCAM heatmap</div>
+          <div class="scan-stage" id="stage-4"><div class="stage-indicator">✓</div>Analysis complete</div>
+        </div>
+      </div>
 
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p style="margin-top:15px;color:#94a3b8;">
-                    Running AI analysis...
-                </p>
-            </div>
+      <!-- DISCLAIMER -->
+      <div class="disclaimer">
+        <span class="disclaimer-icon">▲</span>
+        <span>For research and educational use only. Not validated for clinical decision-making. Results must be reviewed by a qualified radiologist.</span>
+      </div>
 
-            <div class="disclaimer">
-                ⚠️ This project is for educational and research purposes only.
-                It is not intended for clinical diagnosis.
-            </div>
+    </div>
+  </div>
+
+  <!-- ──────────── RIGHT PANEL ──────────── -->
+  <div class="panel-right">
+    <div class="results-header">
+      <span class="panel-title">Output — Analysis</span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="panel-index" id="result-timestamp">—</span>
+      </div>
+    </div>
+
+    <div class="results-area">
+
+      <!-- GRADCAM VIEWER -->
+      <div class="gradcam-panel">
+        <div class="gradcam-frame" id="gradcam-frame">
+          <span class="gradcam-frame-label">GradCAM · Class Activation Map</span>
+
+          <div class="gradcam-placeholder" id="gradcam-placeholder">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" opacity="0.5">
+              <rect x="2" y="2" width="36" height="36" rx="3" stroke="#4e5668" stroke-width="1"/>
+              <circle cx="20" cy="20" r="10" stroke="#4e5668" stroke-width="0.8" stroke-dasharray="2 2"/>
+              <circle cx="20" cy="20" r="6" stroke="#4e5668" stroke-width="0.8" stroke-dasharray="1.5 2"/>
+              <circle cx="20" cy="20" r="2" fill="#4e5668"/>
+            </svg>
+            <span class="gradcam-placeholder-text">Awaiting analysis</span>
+          </div>
+
+          <img id="gradcam-img" alt="GradCAM Activation Map">
 
         </div>
 
-        <!-- RIGHT -->
-        <div class="card">
+        <!-- HEATMAP LEGEND -->
+        <div class="heatmap-legend">
+          <div class="legend-label">
+            <span>Activation Intensity</span>
+            <span>Low → High</span>
+          </div>
+          <div class="legend-bar"></div>
+        </div>
+      </div>
 
-            <div class="badge">
-                AI RESULTS
+      <!-- RESULT SIDEBAR -->
+      <div class="result-sidebar">
+
+        <span class="sidebar-section-label">Diagnosis</span>
+
+        <!-- VERDICT -->
+        <div class="verdict-card">
+          <div class="verdict-label">Primary Classification</div>
+          <div class="verdict-main">
+            <div class="verdict-text" id="result-label">Awaiting<br>Scan</div>
+            <div class="verdict-sub" id="result-sub">No image loaded</div>
+          </div>
+          <div class="confidence-block">
+            <div class="conf-row">
+              <span>Confidence</span>
+              <span class="conf-value" id="conf-value">—</span>
             </div>
-
-            <div class="result-top">
-
-                <div class="result-label" id="result-label">
-                    Awaiting Scan
-                </div>
-
-                <div class="result-confidence" id="result-confidence">
-                    —
-                </div>
-
+            <div class="conf-bar-bg">
+              <div class="conf-bar-fill" id="conf-bar"></div>
             </div>
-
-            <div class="gradcam-box">
-                <img id="gradcam-img">
-            </div>
-
+          </div>
         </div>
 
-    </div>
+        <span class="sidebar-section-label">Probabilities</span>
 
+        <!-- CLASS PROBS -->
+        <div class="prob-block">
+          <div class="prob-item">
+            <div class="prob-item-header">
+              <span class="prob-item-label">Normal</span>
+              <span class="prob-item-pct" id="prob-normal">—</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div class="prob-bar-fill normal" id="bar-normal"></div>
+            </div>
+          </div>
+          <div class="prob-item">
+            <div class="prob-item-header">
+              <span class="prob-item-label">Pneumonia</span>
+              <span class="prob-item-pct" id="prob-pneumonia">—</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div class="prob-bar-fill pneumonia" id="bar-pneumonia"></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="sidebar-section-label">Run Info</span>
+
+        <!-- METRICS -->
+        <div class="metric-rows">
+          <div class="metric-row">
+            <span class="metric-row-label">Model</span>
+            <span class="metric-row-value">CNN v2.1</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row-label">Input Size</span>
+            <span class="metric-row-value" id="info-size">—</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row-label">Inference</span>
+            <span class="metric-row-value pending" id="info-time">—</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row-label">GradCAM Layer</span>
+            <span class="metric-row-value">conv5_block3</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row-label">Status</span>
+            <span class="metric-row-value pending" id="info-status">Idle</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<div class="footer-strip">
+  <span class="footer-item">PneumoScan AI</span>
+  <div class="footer-sep"></div>
+  <span class="footer-item">Not for clinical use</span>
+  <div class="footer-sep"></div>
+  <span class="footer-item" id="footer-time">—</span>
+  <div class="footer-sep"></div>
+  <span class="footer-item">ResNet-50 · PyTorch</span>
 </div>
 
-<script>
+<input type="file" id="file-input" accept="image/*">
 
-const fileInput = document.getElementById("file-input")
-const previewImg = document.getElementById("preview-img")
-const analyzeBtn = document.getElementById("analyze-btn")
+<script>
+const fileInput = document.getElementById('file-input')
+const previewImg = document.getElementById('preview-img')
+const analyzeBtn = document.getElementById('analyze-btn')
+const viewerFrame = document.getElementById('viewer-frame')
+const viewerEmpty = document.getElementById('viewer-empty')
 
 let selectedFile = null
+let startTime = null
 
-fileInput.addEventListener("change",(e)=>{
+// Clock
+function updateClock() {
+  const now = new Date()
+  const s = now.toLocaleTimeString('en-GB', { hour12: false }) + ' UTC'
+  document.getElementById('footer-time').textContent = s
+}
+updateClock()
+setInterval(updateClock, 1000)
 
-    const file = e.target.files[0]
-
-    if(!file) return
-
-    selectedFile = file
-
-    previewImg.src = URL.createObjectURL(file)
-
-    previewImg.style.display = "block"
-
-    document.getElementById("upload-content").style.display = "none"
-
-    analyzeBtn.disabled = false
-})
-
-async function predict(){
-
-    if(!selectedFile) return
-
-    document.getElementById("loading").style.display = "block"
-
-    const formData = new FormData()
-
-    formData.append("file",selectedFile)
-
-    const response = await fetch("/predict",{
-        method:"POST",
-        body:formData
-    })
-
-    const data = await response.json()
-
-    document.getElementById("loading").style.display = "none"
-
-    document.getElementById("result-label").innerHTML =
-        data.label
-
-    document.getElementById("result-confidence").innerHTML =
-        data.confidence + "% confidence"
-
-    document.getElementById("gradcam-img").src =
-        "data:image/png;base64," + data.gradcam
+function triggerUpload() {
+  if (viewerFrame.classList.contains('has-image')) return
+  fileInput.click()
 }
 
+function handleDragOver(e) {
+  e.preventDefault()
+  viewerFrame.classList.add('drag-over')
+}
+
+function handleDragLeave(e) {
+  viewerFrame.classList.remove('drag-over')
+}
+
+function handleDrop(e) {
+  e.preventDefault()
+  viewerFrame.classList.remove('drag-over')
+  const file = e.dataTransfer.files[0]
+  if (file && file.type.startsWith('image/')) {
+    loadFile(file)
+  }
+}
+
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0]
+  if (file) loadFile(file)
+})
+
+function loadFile(file) {
+  selectedFile = file
+
+  const url = URL.createObjectURL(file)
+  previewImg.src = url
+  previewImg.style.display = 'block'
+  viewerEmpty.style.display = 'none'
+  viewerFrame.classList.add('has-image')
+  viewerFrame.style.cursor = 'default'
+
+  document.getElementById('meta-filename').textContent = truncate(file.name, 16)
+  document.getElementById('meta-format').textContent = file.type.split('/')[1].toUpperCase()
+  document.getElementById('meta-size').textContent = formatBytes(file.size)
+
+  const img = new Image()
+  img.onload = () => {
+    document.getElementById('meta-dims').textContent = img.width + ' × ' + img.height
+    document.getElementById('info-size').textContent = img.width + ' × ' + img.height
+  }
+  img.src = url
+
+  analyzeBtn.classList.add('ready')
+  analyzeBtn.disabled = false
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n) + '…' : s
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B'
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
+}
+
+async function predict() {
+  if (!selectedFile) return
+
+  startTime = Date.now()
+
+  analyzeBtn.classList.remove('ready')
+  analyzeBtn.disabled = true
+  analyzeBtn.classList.add('running')
+  analyzeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="animation:spin-icon 0.8s linear infinite">
+    <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="12 8"/>
+  </svg> Analyzing…`
+
+  document.getElementById('progress-scanner').classList.add('active')
+  document.getElementById('info-status').textContent = 'Running'
+
+  const stages = ['stage-0','stage-1','stage-2','stage-3','stage-4']
+  const pcts = [10, 35, 60, 80, 100]
+
+  let si = 0
+  const tick = () => {
+    if (si < stages.length) {
+      if (si > 0) {
+        document.getElementById(stages[si-1]).classList.remove('active')
+        document.getElementById(stages[si-1]).classList.add('done')
+        document.getElementById(stages[si-1]).querySelector('.stage-indicator').textContent = '✓'
+      }
+      document.getElementById(stages[si]).classList.add('active')
+      document.getElementById('scan-bar-fill').style.width = pcts[si] + '%'
+      si++
+    }
+  }
+
+  tick()
+  const timer = setInterval(tick, 600)
+
+  try {
+    const formData = new FormData()
+    formData.append('file', selectedFile)
+
+    const response = await fetch('/predict', {
+      method: 'POST',
+      body: formData
+    })
+    const data = await response.json()
+
+    clearInterval(timer)
+    while (si < stages.length) tick()
+
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(2) + 's'
+    document.getElementById('info-time').textContent = elapsed
+    document.getElementById('info-time').classList.remove('pending')
+    document.getElementById('info-status').textContent = 'Complete'
+    document.getElementById('result-timestamp').textContent = new Date().toLocaleTimeString('en-GB', { hour12: false })
+
+    showResults(data)
+
+  } catch (err) {
+    clearInterval(timer)
+    console.error(err)
+    document.getElementById('info-status').textContent = 'Error'
+    resetBtn()
+  }
+}
+
+function showResults(data) {
+  const isPneumonia = data.label && data.label.toLowerCase().includes('pneumonia')
+  const conf = parseFloat(data.confidence) || 0
+
+  const labelEl = document.getElementById('result-label')
+  labelEl.textContent = data.label || 'Unknown'
+  labelEl.className = 'verdict-text ' + (isPneumonia ? 'pneumonia' : 'normal')
+
+  document.getElementById('result-sub').textContent = isPneumonia
+    ? 'Findings consistent with pneumonia'
+    : 'No pathological findings detected'
+
+  document.getElementById('conf-value').textContent = conf.toFixed(1) + '%'
+
+  setTimeout(() => {
+    document.getElementById('conf-bar').style.width = conf + '%'
+    document.getElementById('conf-bar').style.background = isPneumonia ? 'var(--critical)' : 'var(--positive)'
+  }, 100)
+
+  if (isPneumonia) {
+    const pPneu = conf
+    const pNorm = 100 - conf
+    document.getElementById('prob-pneumonia').textContent = pPneu.toFixed(1) + '%'
+    document.getElementById('prob-normal').textContent = pNorm.toFixed(1) + '%'
+    setTimeout(() => {
+      document.getElementById('bar-pneumonia').style.width = pPneu + '%'
+      document.getElementById('bar-normal').style.width = pNorm + '%'
+    }, 200)
+  } else {
+    const pNorm = conf
+    const pPneu = 100 - conf
+    document.getElementById('prob-normal').textContent = pNorm.toFixed(1) + '%'
+    document.getElementById('prob-pneumonia').textContent = pPneu.toFixed(1) + '%'
+    setTimeout(() => {
+      document.getElementById('bar-normal').style.width = pNorm + '%'
+      document.getElementById('bar-pneumonia').style.width = pPneu + '%'
+    }, 200)
+  }
+
+  if (data.gradcam) {
+    const gcImg = document.getElementById('gradcam-img')
+    gcImg.src = 'data:image/png;base64,' + data.gradcam
+    gcImg.style.display = 'block'
+    document.getElementById('gradcam-placeholder').style.display = 'none'
+  }
+
+  analyzeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M5 7L6.5 8.5L9 5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg> Analysis Complete`
+  analyzeBtn.classList.remove('running')
+  analyzeBtn.style.borderColor = isPneumonia ? 'rgba(255,77,106,0.3)' : 'rgba(0,229,179,0.3)'
+  analyzeBtn.style.color = isPneumonia ? 'var(--critical)' : 'var(--positive)'
+}
+
+function resetBtn() {
+  analyzeBtn.classList.remove('running')
+  analyzeBtn.classList.add('ready')
+  analyzeBtn.disabled = false
+  analyzeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M5 7L6.5 8.5L9 5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg> Run Analysis`
+}
 </script>
+
+<style>
+@keyframes spin-icon {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</style>
 
 </body>
 </html>

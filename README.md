@@ -1,183 +1,67 @@
-# 🫁 PneumoScan AI
-
-A deep learning-powered web application that detects **Pneumonia from Chest X-rays** using a fine-tuned **MobileNetV2** model with **GradCAM explainability visualization**.
-
-Built with:
-- TensorFlow / Keras
-- Flask
-- OpenCV
-- HTML/CSS/JavaScript
-
 ---
 
-# ✨ Features
+# 🧠 Local LLM Integration (Ollama + LLaVA)
 
-- 🩻 Upload chest X-ray images
-- 🤖 AI-powered pneumonia detection
-- 🔥 GradCAM heatmap visualization
-- 📊 Confidence score prediction
-- 🌌 Modern futuristic frontend UI
-- ⚡ Real-time Flask inference pipeline
+This project also integrates a local multimodal LLM using Ollama.
 
----
+The Vision-Language Model analyzes uploaded chest X-rays and provides:
+- independent image reasoning
+- radiology-style explanations
+- CNN prediction verification
 
-# 🧠 Model Architecture
+## Install Ollama
 
-The classifier uses:
-
-- **MobileNetV2** (transfer learning backbone)
-- Binary classification:
-  - NORMAL
-  - PNEUMONIA
-
-### Training Details
-- Image size: `224x224`
-- Loss: `binary_crossentropy`
-- Optimizer: `Adam`
-- Transfer Learning with partial fine-tuning
-- GradCAM for interpretability
-
----
-
-# 📂 Project Structure
-
-```bash
-chest-proj/
-│
-├── data/
-├── models/
-│
-├── src/
-│   ├── model.py
-│   ├── train.py
-│   ├── gradcam.py
-│   └── evaluate.py
-│
-├── templates/
-│   └── index.html
-│
-├── app.py
-├── requirements.txt
-└── README.md
-```
-
----
-
-# 🚀 Installation
-
-## 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/pneumoscan-ai.git
-cd pneumoscan-ai
-```
-
----
-
-## 2. Create virtual environment
-
-### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
----
-
-## 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# 📊 Dataset
-
-This project uses the Kaggle Chest X-ray Pneumonia dataset:
+Download Ollama:
 
 :contentReference[oaicite:0]{index=0}
 
-Place the dataset inside:
+---
+
+## Run LLaVA
 
 ```bash
-data/
-    train/
-    val/
-    test/
+ollama run llava
+```
+
+Keep the Ollama terminal running while using the Flask application.
+
+---
+
+## Example Workflow
+
+```text
+Chest X-ray
+    ↓
+
+CNN Classification
+(MobileNetV2)
+
+    ↓
+
+GradCAM Visualization
+
+    ↓
+
+LLaVA Multimodal Analysis
+
+    ↓
+
+Medical Explanation
 ```
 
 ---
 
-# 🏋️ Train the Model
+## Example Output
 
-```bash
-python src/train.py
-```
+```text
+Prediction:
+PNEUMONIA (91%)
 
-The trained model will be saved to:
-
-```bash
-models/pneumonia_model.h5
-```
-
----
-
-# 🌐 Run the Web App
-
-```bash
-python app.py
-```
-
-Open in browser:
-
-```bash
-http://127.0.0.1:5000
+LLaVA Analysis:
+Patchy bilateral lower-lobe opacities are present with diffuse
+parenchymal infiltrates, findings that may be consistent with
+infectious pneumonia. The visual features generally align with
+the CNN prediction.
 ```
 
 ---
-
-# 🔥 GradCAM Visualization
-
-GradCAM heatmaps are generated to highlight the lung regions that most influenced the model prediction.
-
-This helps improve interpretability and transparency of the AI model.
-
----
-
-# ⚠️ Disclaimer
-
-This project is intended for:
-- educational purposes
-- AI experimentation
-- research demonstrations
-
-It is **NOT** intended for clinical diagnosis or medical use.
-
----
-
-# 📸 Screenshots
-
-Add screenshots here later:
-
-- Upload UI
-- Prediction Results
-- GradCAM Output
-
----
-
-# 🛠 Future Improvements
-
-- Better model accuracy
-- Multi-disease classification
-- DICOM support
-- Deployment on Render/HuggingFace
-- Patient history tracking
-- Improved GradCAM overlays
-
----
-
-# 👩‍💻 Author
-
-Built by Rhea

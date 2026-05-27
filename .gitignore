@@ -1,0 +1,15 @@
+tensorflow==2.12.0
+flask==2.3.2
+numpy==1.23.5
+matplotlib==3.7.1
+opencv-python==4.7.0.72
+Pillow==9.5.0
+
+venv/
+__pycache__/
+*.pyc
+
+data/
+models/
+
+.DS_Store

@@ -1032,7 +1032,27 @@ body::before {
           </div>
         </div>
 
+        <div class="verdict-card">
+
+  <div class="verdict-label">
+    Vision LLM Analysis
+  </div>
+
+  <div id="analysis-box"
+       style="
+       font-size:12px;
+       line-height:1.8;
+       color:var(--text2);
+       white-space:pre-wrap;
+       ">
+       
+       Awaiting multimodal analysis...
+
+  </div>
+
+</div>
         <span class="sidebar-section-label">Run Info</span>
+
 
         <!-- METRICS -->
         <div class="metric-rows">
@@ -1261,7 +1281,10 @@ function showResults(data) {
       document.getElementById('bar-pneumonia').style.width = pPneu + '%'
     }, 200)
   }
-
+  if (data.analysis) {
+  document.getElementById('analysis-box').textContent =
+    data.analysis
+}
   if (data.gradcam) {
     const gcImg = document.getElementById('gradcam-img')
     gcImg.src = 'data:image/png;base64,' + data.gradcam

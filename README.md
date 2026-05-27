@@ -1,117 +1,183 @@
-# 🫁 Chest X-Ray AI Diagnosis
+# 🫁 PneumoScan AI
 
-A deep learning web app that classifies chest X-rays into **14 pathological conditions** using a fine-tuned **DenseNet121** model trained on the NIH ChestX-ray14 dataset.
+A deep learning-powered web application that detects **Pneumonia from Chest X-rays** using a fine-tuned **MobileNetV2** model with **GradCAM explainability visualization**.
 
-## 📋 Pathologies Detected
-| # | Condition |
-|---|-----------|
-| 1 | Cardiomegaly |
-| 2 | Emphysema |
-| 3 | Effusion |
-| 4 | Hernia |
-| 5 | Infiltration |
-| 6 | Mass |
-| 7 | Nodule |
-| 8 | Atelectasis |
-| 9 | Pneumothorax |
-| 10 | Pleural Thickening |
-| 11 | Pneumonia |
-| 12 | Fibrosis |
-| 13 | Edema |
-| 14 | Consolidation |
+Built with:
+- TensorFlow / Keras
+- Flask
+- OpenCV
+- HTML/CSS/JavaScript
 
 ---
 
-## 🗂️ Project Structure
+# ✨ Features
 
-```
-chest-xray-ai/
+- 🩻 Upload chest X-ray images
+- 🤖 AI-powered pneumonia detection
+- 🔥 GradCAM heatmap visualization
+- 📊 Confidence score prediction
+- 🌌 Modern futuristic frontend UI
+- ⚡ Real-time Flask inference pipeline
+
+---
+
+# 🧠 Model Architecture
+
+The classifier uses:
+
+- **MobileNetV2** (transfer learning backbone)
+- Binary classification:
+  - NORMAL
+  - PNEUMONIA
+
+### Training Details
+- Image size: `224x224`
+- Loss: `binary_crossentropy`
+- Optimizer: `Adam`
+- Transfer Learning with partial fine-tuning
+- GradCAM for interpretability
+
+---
+
+# 📂 Project Structure
+
+```bash
+chest-proj/
+│
+├── data/
+├── models/
+│
 ├── src/
-│   ├── data_utils.py        # Data loading, leakage check, generators
-│   ├── model.py             # DenseNet121 model definition
-│   ├── loss.py              # Weighted binary cross-entropy loss
-│   ├── train.py             # Training script
-│   ├── evaluate.py          # AUC/ROC evaluation
-│   └── gradcam.py           # GradCAM visualization
-├── app.py                   # Flask web server
+│   ├── model.py
+│   ├── train.py
+│   ├── gradcam.py
+│   └── evaluate.py
+│
 ├── templates/
-│   └── index.html           # Frontend UI
-├── static/                  # CSS / JS assets
-├── models/nih/              # Place pretrained_model.h5 here
-├── data/nih/                # Place CSVs and images here
+│   └── index.html
+│
+├── app.py
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## ⚙️ Setup Instructions
+# 🚀 Installation
 
-### 1. Clone & open in VS Code
+## 1. Clone the repository
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/chest-xray-ai.git
-cd chest-xray-ai
-code .
+git clone https://github.com/YOUR_USERNAME/pneumoscan-ai.git
+cd pneumoscan-ai
 ```
 
-### 2. Create virtual environment
+---
+
+## 2. Create virtual environment
+
+### Windows
+
 ```bash
 python -m venv venv
-
-# Windows
 venv\Scripts\activate
-
-# Mac/Linux
-source venv/bin/activate
 ```
 
-### 3. Install dependencies
+---
+
+## 3. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Add data & model weights
-Place these in the correct folders:
-- `data/nih/train-small.csv`
-- `data/nih/valid-small.csv`
-- `data/nih/test.csv`
-- `data/nih/images-small/` ← your X-ray images
-- `models/nih/pretrained_model.h5` ← pretrained weights
-- `models/nih/densenet.hdf5` ← DenseNet base weights
+---
 
-### 5. Run the app
+# 📊 Dataset
+
+This project uses the Kaggle Chest X-ray Pneumonia dataset:
+
+:contentReference[oaicite:0]{index=0}
+
+Place the dataset inside:
+
+```bash
+data/
+    train/
+    val/
+    test/
+```
+
+---
+
+# 🏋️ Train the Model
+
+```bash
+python src/train.py
+```
+
+The trained model will be saved to:
+
+```bash
+models/pneumonia_model.h5
+```
+
+---
+
+# 🌐 Run the Web App
+
 ```bash
 python app.py
 ```
 
-Visit **http://localhost:5000** in your browser.
+Open in browser:
 
----
-
-## 🧠 Model Architecture
-- **Base**: DenseNet121 (pretrained on ImageNet)
-- **Head**: GlobalAveragePooling2D → Dense(14, sigmoid)
-- **Loss**: Weighted binary cross-entropy (handles class imbalance)
-- **Input**: 320×320 RGB (gray-scale X-ray repeated across 3 channels)
-
----
-
-## 📊 Evaluation
-The model is evaluated using **AUC-ROC** per class. Run:
 ```bash
-python src/evaluate.py
+http://127.0.0.1:5000
 ```
 
 ---
 
-## 🔥 GradCAM Visualization
-Heatmaps showing which regions influenced the model's prediction are generated automatically in the web UI.
+# 🔥 GradCAM Visualization
+
+GradCAM heatmaps are generated to highlight the lung regions that most influenced the model prediction.
+
+This helps improve interpretability and transparency of the AI model.
 
 ---
 
-## 🚀 Git Workflow
-```bash
-git add .
-git commit -m "your message"
-git push origin main
-```
+# ⚠️ Disclaimer
+
+This project is intended for:
+- educational purposes
+- AI experimentation
+- research demonstrations
+
+It is **NOT** intended for clinical diagnosis or medical use.
+
+---
+
+# 📸 Screenshots
+
+Add screenshots here later:
+
+- Upload UI
+- Prediction Results
+- GradCAM Output
+
+---
+
+# 🛠 Future Improvements
+
+- Better model accuracy
+- Multi-disease classification
+- DICOM support
+- Deployment on Render/HuggingFace
+- Patient history tracking
+- Improved GradCAM overlays
+
+---
+
+# 👩‍💻 Author
+
+Built by Rhea

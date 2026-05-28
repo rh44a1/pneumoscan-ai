@@ -131,7 +131,7 @@ chest-proj/
 ## 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/pneumoscan-ai.git
+git clone https://github.com/rh44a1/pneumoscan-ai.git
 cd pneumoscan-ai
 ```
 
